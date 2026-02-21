@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📊 Dashboard</h1>
+
+<div class="row">
+    <!-- Stats Cards -->
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="stat-value">{{ stats.total_users }}</h3>
+                    <p class="stat-label">Tổng Users</p>
+                </div>
+                <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                    <i class="bi bi-people text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="stat-value">{{ stats.active_products }}/{{ stats.total_products }}</h3>
+                    <p class="stat-label">Sản phẩm đang bán</p>
+                </div>
+                <div class="stat-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+                    <i class="bi bi-box-seam text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="stat-value">{{ stats.completed_orders }}</h3>
+                    <p class="stat-label">Đơn hoàn thành</p>
+                </div>
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <i class="bi bi-cart-check text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="stat-value">{{ "{:,.0f}".format(stats.total_revenue) }}đ</h3>
+                    <p class="stat-label">Tổng doanh thu</p>
+                </div>
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                    <i class="bi bi-currency-dollar text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Recent Orders -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-cart3 me-2"></i>Đơn hàng gần đây</h5>
+                <a href="{{ url_for('orders') }}" class="btn btn-sm btn-primary">Xem tất cả</a>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <table class="table table-borderless">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Sản phẩm</th>
+                            <th>User</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.product_name }}</td>
+                            <td>{{ order.first_name or order.username or 'N/A' }}</td>
+                            <td>
+                                {% if order.status == 'completed' %}
+                                <span class="badge bg-success">Hoàn thành</span>
+                                {% elif order.status == 'pending' %}
+                                <span class="badge bg-warning">Đang xử lý</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ order.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center">Chưa có đơn hàng nào</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people me-2"></i>Users mới</h5>
+                <a href="{{ url_for('users') }}" class="btn btn-sm btn-primary">Xem tất cả</a>
+            </div>
+            <div class="card-body">
+                {% if recent_users %}
+                <table class="table table-borderless">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Username</th>
+                            <th>Số dư</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td>{{ user.first_name or 'N/A' }} {{ user.last_name or '' }}</td>
+                            <td>{{ '@' + user.username if user.username else 'N/A' }}</td>
+                            <td>{{ "{:,.0f}".format(user.balance) }}đ</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center">Chưa có user nào</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Thao tác nhanh</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('add_product') }}" class="btn btn-primary me-2">
+                    <i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm
+                </a>
+                <a href="{{ url_for('broadcast') }}" class="btn btn-success me-2">
+                    <i class="bi bi-megaphone me-1"></i> Gửi thông báo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

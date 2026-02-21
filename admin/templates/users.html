@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<h1 class="page-title">👥 Danh sách Users</h1>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Tổng: {{ users|length }} users</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Telegram ID</th>
+                        <th>Tên</th>
+                        <th>Username</th>
+                        <th>Số dư</th>
+                        <th>Ngày tham gia</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><code>{{ user.telegram_id }}</code></td>
+                        <td>{{ user.first_name or '' }} {{ user.last_name or '' }}</td>
+                        <td>{{ '@' + user.username if user.username else 'N/A' }}</td>
+                        <td>{{ "{:,.0f}".format(user.balance) }}đ</td>
+                        <td>{{ user.joined_at }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary"
+                                onclick="sendMessage({{ user.telegram_id }}, '{{ user.first_name or 'User' }}')">
+                                <i class="bi bi-chat"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Send Message Modal -->
+<div class="modal fade" id="sendMessageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="background: #1e293b; color: white;">
+            <div class="modal-header">
+                <h5 class="modal-title">Gửi tin nhắn đến <span id="modalUserName"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalTelegramId">
+                <div class="mb-3">
+                    <label class="form-label">Nội dung tin nhắn:</label>
+                    <textarea class="form-control" id="modalMessage" rows="4" placeholder="Nhập tin nhắn..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="submitMessage()">
+                    <i class="bi bi-send me-1"></i> Gửi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function sendMessage(telegramId, name) {
+        document.getElementById('modalTelegramId').value = telegramId;
+        document.getElementById('modalUserName').textContent = name;
+        document.getElementById('modalMessage').value = '';
+        new bootstrap.Modal(document.getElementById('sendMessageModal')).show();
+    }
+
+    function submitMessage() {
+        const telegramId = document.getElementById('modalTelegramId').value;
+        const message = document.getElementById('modalMessage').value;
+
+        if (!message.trim()) {
+            alert('Vui lòng nhập nội dung tin nhắn');
+            return;
+        }
+
+        fetch('/bot_tele/api/send-message/' + telegramId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Đã gửi tin nhắn thành công!');
+                    bootstrap.Modal.getInstance(document.getElementById('sendMessageModal')).hide();
+                } else {
+                    alert('Gửi tin nhắn thất bại');
+                }
+            });
+    }
+</script>
+{% endblock %}

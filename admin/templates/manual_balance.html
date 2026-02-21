@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Cộng số dư{% endblock %}
+
+{% block content %}
+<h1 class="page-title">💰 Cộng/Trừ Số Dư</h1>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">➕ Điều chỉnh số dư</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('add_manual_balance') }}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Chọn User</label>
+                        <select name="telegram_id" class="form-select" required>
+                            <option value="">-- Chọn user --</option>
+                            {% for user in users %}
+                            <option value="{{ user.telegram_id }}">
+                                {{ user.first_name or user.username or 'User' }} ({{ user.telegram_id }}) - {{
+                                '{:,.0f}'.format(user.balance) }}đ
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số tiền (+ để cộng, - để trừ)</label>
+                        <input type="number" name="amount" class="form-control" placeholder="VD: 50000 hoặc -10000"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lý do</label>
+                        <input type="text" name="reason" class="form-control"
+                            placeholder="VD: Hoàn tiền, Thưởng, Khắc phục lỗi...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú Admin (không hiện cho user)</label>
+                        <textarea name="admin_note" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">💰 Thực hiện</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📋 Lịch sử điều chỉnh</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>User</th>
+                                <th>Số tiền</th>
+                                <th>Lý do</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for adj in adjustments %}
+                            <tr>
+                                <td><small>{{ adj.created_at }}</small></td>
+                                <td>
+                                    {{ adj.first_name or adj.username or 'User' }}
+                                    <br><small class="text-secondary">{{ adj.telegram_id }}</small>
+                                </td>
+                                <td>
+                                    {% if adj.amount >= 0 %}
+                                    <span class="text-success">+{{ '{:,.0f}'.format(adj.amount) }}đ</span>
+                                    {% else %}
+                                    <span class="text-danger">{{ '{:,.0f}'.format(adj.amount) }}đ</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ adj.reason or 'N/A' }}
+                                    {% if adj.admin_note %}
+                                    <br><small class="text-secondary">📝 {{ adj.admin_note }}</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary">Chưa có điều chỉnh nào</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

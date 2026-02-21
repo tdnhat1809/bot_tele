@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Broadcast{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📢 Gửi thông báo</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Gửi tin nhắn đến tất cả users ({{ user_count }} users)</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nội dung tin nhắn *</label>
+                        <textarea class="form-control" name="message" rows="10" required placeholder="Nhập nội dung tin nhắn...
+
+Hỗ trợ HTML:
+<b>In đậm</b>
+<i>In nghiêng</i>
+<code>Code</code>
+<a href='link'>Link</a>"></textarea>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Lưu ý:</strong> Tin nhắn sẽ được gửi đến tất cả {{ user_count }} users đã tham gia bot.
+                        Hành động này không thể hoàn tác!
+                    </div>
+
+                    <button type="submit" class="btn btn-success"
+                        onclick="return confirm('Xác nhận gửi tin nhắn đến {{ user_count }} users?')">
+                        <i class="bi bi-send me-1"></i> Gửi thông báo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">💡 Gợi ý</h5>
+            </div>
+            <div class="card-body">
+                <h6>Các loại thông báo phổ biến:</h6>
+                <ul>
+                    <li><strong>Sản phẩm mới</strong> - Thông báo khi có sản phẩm mới</li>
+                    <li><strong>Khuyến mãi</strong> - Giảm giá, ưu đãi đặc biệt</li>
+                    <li><strong>Giveaway</strong> - Thông báo sự kiện tặng quà</li>
+                    <li><strong>Bảo trì</strong> - Thông báo lịch bảo trì hệ thống</li>
+                    <li><strong>Cập nhật</strong> - Tính năng mới, thay đổi quan trọng</li>
+                </ul>
+
+                <hr>
+
+                <h6>Ví dụ mẫu:</h6>
+                <code>
+🎉 <b>SẢN PHẨM MỚI!</b>
+
+Chào các bạn, shop vừa nhập thêm:
+- ChatGPT Plus 1 tháng
+- Canva Pro vĩnh viễn
+
+👉 /products để xem ngay!
+                </code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

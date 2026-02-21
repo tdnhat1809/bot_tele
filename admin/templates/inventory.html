@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Kho hàng{% endblock %}
+
+{% block content %}
+<h1 class="page-title"><i class="bi bi-box-seam"></i> Quản lý Kho hàng</h1>
+
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-success me-3">
+                    <i class="bi bi-check-circle text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ available_count }}</p>
+                    <p class="stat-label">Còn trong kho</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-warning me-3">
+                    <i class="bi bi-cart-check text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ sold_count }}</p>
+                    <p class="stat-label">Đã bán</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-primary me-3">
+                    <i class="bi bi-boxes text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ total_count }}</p>
+                    <p class="stat-label">Tổng cộng</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Sản phẩm</label>
+                <select name="product_id" class="form-select">
+                    <option value="">Tất cả sản phẩm</option>
+                    {% for product in products %}
+                    <option value="{{ product.id }}" {% if selected_product==product.id %}selected{% endif %}>
+                        {{ product.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="all" {% if status=='all' %}selected{% endif %}>Tất cả</option>
+                    <option value="available" {% if status=='available' %}selected{% endif %}>Còn trong kho</option>
+                    <option value="sold" {% if status=='sold' %}selected{% endif %}>Đã bán</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Lọc
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Items Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Danh sách items</h5>
+        <span class="badge bg-secondary">{{ items|length }} items</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sản phẩm</th>
+                        <th>Dữ liệu</th>
+                        <th>Trạng thái</th>
+                        <th>Khách mua</th>
+                        <th>Ngày bán</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.product_name or 'N/A' }}</td>
+                        <td>
+                            <code class="text-warning"
+                                style="word-break: break-all; max-width: 250px; display: inline-block;">
+                                {{ item.item_data[:60] }}{% if item.item_data|length > 60 %}...{% endif %}
+                            </code>
+                        </td>
+                        <td>
+                            {% if item.is_sold %}
+                            <span class="badge bg-warning">Đã bán</span>
+                            {% else %}
+                            <span class="badge bg-success">Còn hàng</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.is_sold %}
+                            {{ item.buyer_name or item.buyer_username or 'ID: ' ~ item.buyer_telegram_id }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>{{ item.sold_at or '-' }}</td>
+                        <td>
+                            {% if not item.is_sold %}
+                            <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                data-bs-target="#editModal{{ item.id }}" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form action="{{ url_for('delete_inventory_item', item_id=item.id) }}" method="POST"
+                                style="display:inline;" onsubmit="return confirm('Xác nhận xóa mã này?');">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="text-secondary">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Edit Modal -->
+                    {% if not item.is_sold %}
+                    <div class="modal fade" id="editModal{{ item.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content bg-dark">
+                                <div class="modal-header border-secondary">
+                                    <h5 class="modal-title">✏️ Sửa mã #{{ item.id }}</h5>
+                                    <button type="button" class="btn-close btn-close-white"
+                                        data-bs-dismiss="modal"></button>
+                                </div>
+                                <form action="{{ url_for('edit_inventory_item', item_id=item.id) }}" method="POST">
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Sản phẩm</label>
+                                            <input type="text" class="form-control" value="{{ item.product_name }}"
+                                                disabled>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Nội dung mã</label>
+                                            <textarea name="item_data" class="form-control" rows="3"
+                                                required>{{ item.item_data }}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-secondary">
+                                        <button type="button" class="btn btn-secondary"
+                                            data-bs-dismiss="modal">Hủy</button>
+                                        <button type="submit" class="btn btn-primary">💾 Lưu</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if not items %}
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-4">
+                            Không có item nào
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Transaction Logs{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📋 Lịch sử Check Giao dịch</h1>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">🔍 Bộ lọc</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Loại log</label>
+                <select name="type" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="check" {{ 'selected' if selected_type=='check' }}>Check</option>
+                    <option value="success" {{ 'selected' if selected_type=='success' }}>Success</option>
+                    <option value="error" {{ 'selected' if selected_type=='error' }}>Error</option>
+                    <option value="deposit" {{ 'selected' if selected_type=='deposit' }}>Deposit</option>
+                    <option value="info" {{ 'selected' if selected_type=='info' }}>Info</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary d-block w-100">Lọc</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">📋 Logs ({{ logs|length }} mục)</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Thời gian</th>
+                        <th>Loại</th>
+                        <th>Thông báo</th>
+                        <th>Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.id }}</td>
+                        <td><small>{{ log.timestamp }}</small></td>
+                        <td>
+                            {% if log.log_type == 'success' %}
+                            <span class="badge bg-success">✅ Success</span>
+                            {% elif log.log_type == 'error' %}
+                            <span class="badge bg-danger">❌ Error</span>
+                            {% elif log.log_type == 'deposit' %}
+                            <span class="badge bg-warning text-dark">💰 Deposit</span>
+                            {% elif log.log_type == 'check' %}
+                            <span class="badge bg-info">🔍 Check</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ log.log_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.message }}</td>
+                        <td>
+                            {% if log.details %}
+                            <small class="text-secondary" title="{{ log.details }}">
+                                {{ log.details[:80] }}{% if log.details|length > 80 %}...{% endif %}
+                            </small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary">Chưa có logs</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

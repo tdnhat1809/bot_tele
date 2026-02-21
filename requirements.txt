@@ -1,0 +1,8 @@
+# Telegram Bot
+python-telegram-bot>=20.0
+
+# Web Framework for Admin Panel
+flask>=2.0.0
+
+# HTTP Requests
+requests>=2.25.0

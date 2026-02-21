@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('products') }}" class="text-secondary text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+        <h1 class="page-title mt-2 mb-0">📦 {{ product.name }}</h1>
+    </div>
+    <div>
+        <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> Chỉnh sửa
+        </a>
+    </div>
+</div>
+
+<!-- Product Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-primary me-3">
+                    <i class="bi bi-tag text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ "{:,.0f}".format(product.price) }}đ</p>
+                    <p class="stat-label">Giá bán</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-success me-3">
+                    <i class="bi bi-box-seam text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ available_count }}</p>
+                    <p class="stat-label">Còn trong kho</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-warning me-3">
+                    <i class="bi bi-cart-check text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ sold_count }}</p>
+                    <p class="stat-label">Đã bán</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon bg-info me-3">
+                    <i class="bi bi-cash text-white"></i>
+                </div>
+                <div>
+                    <p class="stat-value">{{ "{:,.0f}".format(total_revenue) }}đ</p>
+                    <p class="stat-label">Doanh thu</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" id="productTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="available-tab" data-bs-toggle="tab" data-bs-target="#available"
+            type="button" role="tab">
+            <i class="bi bi-box-seam"></i> Còn trong kho ({{ available_count }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="sold-tab" data-bs-toggle="tab" data-bs-target="#sold" type="button" role="tab">
+            <i class="bi bi-cart-check"></i> Lịch sử đã bán ({{ sold_count }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="productTabsContent">
+    <!-- Available Items Tab -->
+    <div class="tab-pane fade show active" id="available" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Mã sản phẩm còn trong kho</h5>
+                <span class="badge bg-success">{{ available_count }} mã</span>
+            </div>
+            <div class="card-body">
+                {% if available_items %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Mã sản phẩm</th>
+                                <th>Ngày thêm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in available_items %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <code class="text-warning"
+                                        style="word-break: break-all;">{{ item.item_data }}</code>
+                                </td>
+                                <td>{{ item.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-secondary py-4">
+                    <i class="bi bi-inbox" style="font-size: 48px;"></i>
+                    <p class="mt-2">Không có mã sản phẩm nào trong kho</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sold Items Tab -->
+    <div class="tab-pane fade" id="sold" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Lịch sử bán hàng</h5>
+                <span class="badge bg-warning">{{ sold_count }} đã bán</span>
+            </div>
+            <div class="card-body">
+                {% if sold_items %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Mã sản phẩm</th>
+                                <th>Khách mua</th>
+                                <th>Telegram ID</th>
+                                <th>Ngày bán</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in sold_items %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <code class="text-success"
+                                        style="word-break: break-all;">{{ item.item_data }}</code>
+                                </td>
+                                <td>
+                                    {% if item.buyer_name %}
+                                    {{ item.buyer_name }}
+                                    {% elif item.buyer_username %}
+                                    @{{ item.buyer_username }}
+                                    {% else %}
+                                    <span class="text-secondary">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.buyer_telegram_id %}
+                                    <code>{{ item.buyer_telegram_id }}</code>
+                                    {% else %}
+                                    <span class="text-secondary">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.sold_at or 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-secondary py-4">
+                    <i class="bi bi-cart-x" style="font-size: 48px;"></i>
+                    <p class="mt-2">Chưa có giao dịch bán nào</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link {
+        color: var(--text-secondary);
+        border: none;
+        padding: 12px 20px;
+    }
+
+    .nav-tabs .nav-link.active {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: 10px;
+    }
+
+    .nav-tabs .nav-link:hover:not(.active) {
+        color: var(--text-primary);
+        border: none;
+    }
+
+    .nav-tabs {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
